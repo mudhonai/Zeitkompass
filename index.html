@@ -1132,7 +1132,7 @@ body.st-on #stdot{display:inline-flex}
   <section class="today glass" id="today" aria-label="Heute"></section>
   <section class="pegel glass" id="pegel" aria-label="Stundenkonto"></section>
   <main id="main"></main>
-  <p class="copy">© 2026 <a href="mailto:simon.marc70@gmail.com?subject=Zeitkompass" style="color:inherit" title="Kontakt: simon.marc70@gmail.com">Marc Simon</a> · <a href="#" data-disc="open" style="color:inherit">Hinweis</a> · <a href="#" data-news="open" style="color:inherit">Version 1.23.1</a></p>
+  <p class="copy">© 2026 <a href="mailto:simon.marc70@gmail.com?subject=Zeitkompass" style="color:inherit" title="Kontakt: simon.marc70@gmail.com">Marc Simon</a> · <a href="#" data-disc="open" style="color:inherit">Hinweis</a> · <a href="#" data-news="open" style="color:inherit">Version 1.24.0</a> · <a href="#" data-zkinst="open" style="color:inherit">Als App installieren</a></p>
 </div>
 <aside class="drawer glass" id="drawer" aria-hidden="true" aria-label="Tag bearbeiten"></aside>
 <div class="rangebar glass" id="rangebar" hidden></div>
@@ -1452,7 +1452,7 @@ if(!hasDOM&&typeof module!=='undefined'){module.exports={computeYear,calcDay,pha
 /* ===== Oberfläche ===== */
 if(hasDOM){
 const $=s=>document.querySelector(s);
-const UI={view:'jahr',year:new Date().getFullYear(),month:new Date().getMonth(),sel:new Set(),anchor:null,drag:false,moved:false,drawer:null};
+const UI={view:(window.matchMedia&&matchMedia('(max-width:700px)').matches)?'monat':'jahr',year:new Date().getFullYear(),month:new Date().getMonth(),sel:new Set(),anchor:null,drag:false,moved:false,drawer:null};
 const todayK=(()=>{const d=new Date();return K(d.getFullYear(),d.getMonth(),d.getDate())})();
 function applyTheme(){applyBg();let dz=ST.settings.design;if(dz==='auto')dz=matchMedia('(prefers-color-scheme: dark)').matches?'dunkel':'vis';document.documentElement.setAttribute('data-design',dz==='glas'?'glas':'vis');document.documentElement.toggleAttribute('data-dark',dz==='dunkel');let t=ST.settings.theme;if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dunkel':'hell';document.documentElement.setAttribute('data-theme',t==='dunkel'?'dark':'light')}
 
@@ -1576,7 +1576,7 @@ function weekCard(k){
   for(let w=0;w<2;w++){let cells='',net=0,soll=0,jp=0,mo=0;
     for(let i=0;i<7;i++){const x=addDays(mon,w*7+i),xd=dayOf(x);if(!xd)continue;const t=xd.e.t;net+=xd.work?xd.net:0;soll+=xd.soll;if(t==='fza'&&xd.soll>0)jp++;if(t==='mobil')mo++;
       const lb=lab(xd)||(xd.work?TYPES[t].label:(t==='frei'||xd.soll===0?'frei':TYPES[t].label));
-      cells+=`<div class="wk-d${x===k?' now':''}" data-act="open-day" data-k="${x}" data-c="${xd.zt?'zt':t}" style="--c:${xd.zt?'var(--a-red)':({urlaub:'var(--a-fza)',fza:'var(--a-url)',krank:'#7350c9',gleitzeit:'transparent',frei:'transparent'})[t]||chipColor(t)}"><span>${WD[xd.i.dow]} ${+x.slice(8)}.</span><b>${esc(lb)}</b><small>${xd.work?xd.times[0]+'–'+xd.times[1]:'&nbsp;'}</small></div>`}
+      cells+=`<div class="wk-d${x===k?' now':''}" data-act="open-day" data-k="${x}" data-c="${xd.zt?'zt':t}" style="--c:${xd.zt?'var(--a-red)':({urlaub:'var(--a-fza)',fza:'var(--a-url)',krank:'#7350c9',gleitzeit:'transparent',frei:'transparent'})[t]||chipColor(t)}"><span>${WD[xd.i.dow]} ${+x.slice(8)}.</span><b>${esc(lb)}</b><small>${xd.work?xd.times[0]+'–<wbr>'+xd.times[1]:'&nbsp;'}</small></div>`}
     h+=`<div class="wk-row"><div class="wk-h"><b>${w?'Nächste Woche':'Diese Woche'}</b><span>${fh(net)} von ${fh(soll)} Soll</span>${jp?`<span>${jp} JÜP</span>`:''}${mo?`<span>${mo} mobil</span>`:''}</div><div class="wk-g">${cells}</div></div>`}
   return`<div class="td-week">${h}</div>`;
 }
@@ -1626,7 +1626,7 @@ function poolAt(C,cut){
   return{pool:rp,konto:rk};
 }
 /* ===== Pegel ===== */
-(()=>{try{const u=JSON.parse(localStorage.getItem('stundenkalender.ui')||'{}');UI.showAlerts=!!u.a;UI.showFacts=!!u.f;UI.pegCol=!!u.c}catch(e){}})();
+(()=>{try{const u=JSON.parse(localStorage.getItem('stundenkalender.ui')||'{}');UI.showAlerts=!!u.a;UI.showFacts=!!u.f;UI.pegCol=('c' in u)?!!u.c:true}catch(e){}})();
 function saveUI(){try{localStorage.setItem('stundenkalender.ui',JSON.stringify({a:!!UI.showAlerts,f:!!UI.showFacts,c:!!UI.pegCol}))}catch(e){}}
 const conv=h=>fmt(h/daily(),1)+' Tage, '+fmt(h/weekSoll(),1)+' Wochen';
 function renderPegel(){
@@ -2265,7 +2265,7 @@ function renderSettings(){
      <button class="btn" data-act="fair-add">Messe hinzufügen</button></section>
    <section class="sbox sdata"><h3><svg class="sd-ic" viewBox="0 0 66 66" aria-hidden="true"><rect x="1" y="1" width="64" height="64" rx="15" fill="#16171a"/><circle cx="33" cy="33" r="21" fill="none" stroke="#fff" stroke-width="6"/><polygon points="33,15 38.5,33 27.5,33" fill="#E85D04"/><polygon points="33,51 38.5,33 27.5,33" fill="#8D9199"/></svg>Daten</h3>
      <div class="btnrow"><button class="btn" data-act="export-json">Backup speichern</button><button class="btn" data-act="import-json">Backup laden</button><button class="btn" data-act="export-csv">CSV ${UI.year}</button><button class="btn" data-act="print">Kalender als PDF</button><button class="btn" data-act="export-ics">Kalender exportieren (.ics)</button><button class="btn" data-act="review" data-y="${UI.year}">Jahresrückblick ${UI.year}</button></div>
-     <p>Gespeichert wird im Browser und, wenn verfügbar, in deinem Konto. Ein Backup schützt zusätzlich. Letztes Backup: ${S.lastBackup?fd(S.lastBackup).slice(4)+S.lastBackup.slice(0,4):'noch keins'}.</p><label style="margin-top:8px">Backup-Erinnerung<select data-bkset>${[3,7,14,30,60,90].map(n=>`<option value="${n}" ${!S.bkOff&&(+S.bkDays||3)===n?'selected':''}>alle ${n} Tage</option>`).join('')}<option value="0" ${S.bkOff?'selected':''}>aus</option></select></label><div data-snapui style="margin-top:10px"></div>
+     <p>Gespeichert wird nur auf diesem Gerät, in diesem Browser. Ein Backup schützt zusätzlich. Letztes Backup: ${S.lastBackup?fd(S.lastBackup).slice(4)+S.lastBackup.slice(0,4):'noch keins'}.</p><label style="margin-top:8px">Backup-Erinnerung<select data-bkset>${[3,7,14,30,60,90].map(n=>`<option value="${n}" ${!S.bkOff&&(+S.bkDays||3)===n?'selected':''}>alle ${n} Tage</option>`).join('')}<option value="0" ${S.bkOff?'selected':''}>aus</option></select></label><div data-snapui style="margin-top:10px"></div>
      <p>„Kalender exportieren (.ics)“ speichert JÜP, Urlaub und Messetage als Kalenderdatei, zum Beispiel für das Handy oder einen privaten Kalender. Per Doppelklick öffnen, dann übernimmt der Kalender die Termine.</p>
      </section>
    <section class="sbox sreset"><h3>Zurücksetzen</h3><p>Setzt nur das angezeigte Jahr ${UI.year} auf Gleitzeit und freie Wochenenden zurück. Einstellungen, Messen und andere Jahre bleiben. Vorher am besten ein Backup speichern.</p><div class="btnrow"><button class="btn" data-act="blank">Leere Vorlage für ${UI.year}</button></div></section>
@@ -2736,7 +2736,7 @@ document.querySelectorAll('.kneedle').forEach((n,i)=>{const v=V[Math.floor(Math.
 })();
 
 (function(){
-  const VER="1.23.1",NEWS=[{"v":"1.23","t":["Das Tagesfenster schließt sich bei einem Klick daneben oder einem zweiten Klick auf denselben Tag. Ein Klick auf einen anderen Tag wechselt wie bisher.","Die Knöpfe im Stand sind deutlicher: „Weniger / Mehr anzeigen“, „Hinweise einblenden“ und „Wochenenden · Feiertage einblenden“. Auch ein Klick auf die Kopfzeile klappt ein und aus.","Wochenenden · Feiertage: kleine Info-Kompasse erklären jede Zahl, die gearbeiteten Feiertage werden aufgelistet und Feiertage am Wochenende markiert.","Im Stempelring zeigt jetzt eine Kompassnadel den aktuellen Stand."]},{"v":"1.22","t":["Stempeln (optional): Die Stempelkarte steht jetzt links im Heute-Bereich, mit Ring bis zum Soll und Markierungen bei 10 und 12 Stunden.","Während gestempelt ist, zeigen der Browser-Tab und ein Punkt im Kopf die laufende Zeit, auf dem Handy auch ein kleiner Knopf unten rechts.","Belastung: Tage über 10 Stunden werden dunkelorange, über 12 Stunden rot."]},{"v":"1.21","t":["Höchstarbeitszeit nach MTV § 8: Tage über 10 Stunden werden gelb markiert, Tage über 12 Stunden rot. Die 12-Stunden-Grenze ist in den Einstellungen anpassbar.","Verfall im Folgejahr heißt jetzt „verfällt laut Planung“. Ein Klick zeigt die Aufteilung nach Monaten."]},{"v":"1.20","t":["Themen-Touren im Infokompass: JÜP planen, Messe eintragen, Zeitnachweis abgleichen, Backup und Gerätewechsel, Teilzeit einrichten.","Neu-Punkte: Ein kleiner oranger Punkt markiert neue Funktionen. Ein Klick erklärt sie kurz."]},{"v":"1.19","t":["Tour: Eine kurze Führung zeigt in drei Minuten das Wichtigste, mit kleinen Übungen im Testmodus. Start jederzeit im Infokompass."]},{"v":"1.18","t":["Persönliche Angaben: In den Einstellungen sind Felder, die jeder selbst anpassen muss, orange mit „persönlich“ markiert. Vorgaben aus MTV oder Gesetz sind grau markiert.","Neue Nutzer bekommen beim ersten Start einen Hinweis, Sollstunden, Gleitzeiten, Urlaub und Übertrag einzutragen, wichtig zum Beispiel bei Teilzeit."]},{"v":"1.17","t":["Kalender exportieren (.ics): JÜP, Urlaub, Messetage und auf Wunsch Arbeitszeiten als Kalenderdatei exportieren. Zusammenhängende Tage werden ein Termin.","Einstellungen teilen: Messeliste, Aussehen und Regeln per Link oder Code an Kollegen weitergeben. Persönliche Daten bleiben bei dir."]},{"v":"1.16","t":["Tastaturkürzel: Pfeiltasten blättern, J/M/A/S wechseln die Ansicht, H springt zu heute, ? zeigt alle Kürzel.","Tag kopieren und einfügen: im Tagesfenster oder mit Strg+C und Strg+V, auch in mehrere markierte Tage.","Notizsuche: Knopf „Notizen“ oder Taste / durchsucht alle Notizen aller Jahre.","Belastung: Schalter in der Jahresansicht färbt jeden Tag nach den gearbeiteten Stunden.","Design „Automatisch“ folgt dem Hell- oder Dunkelmodus des Geräts.","Die Kompassnadel im Logo zeigt die Lage: nach Norden ist alles im Rahmen, schräg gibt es Hinweise."]},{"v":"1.15","t":["Jahreswechsel-Assistent: Ab Dezember prüft ein Fenster Übertrag, halbe Tage, Urlaub, das neue Jahr und das Backup.","Fehlt ab dem 10. eines Monats der Zeitnachweis des Vormonats, erscheint ein Hinweis-Chip.","Jahresrückblick: ab 15. Dezember in der Auswertung, mit Karte zum Speichern als Bild.","Ist die Pauschale erreicht, gibt es einmal Konfetti."]},{"v":"1.14","t":["Testmodus: oben den Knopf „Testmodus“ drücken und JÜP oder Messen ausprobieren. Ein Balken zeigt, wie sich JÜP verfügbar und das Konto ändern. Danach übernehmen oder verwerfen.","Brückentage: In der Auswertung steht jetzt, wo wenige freie Tage viele Tage am Stück ergeben.","Im Heute-Bereich zeigt ein Balken den Countdown bis zur nächsten Messe und während einer Messe „Tag x von y“."]},{"v":"1.13","t":["Rückgängig und Wiederholen: oben neben dem Speicherstatus oder mit Strg+Z und Strg+Y. Die letzten 30 Änderungen lassen sich zurücknehmen.","Automatische Sicherungspunkte: Die App sichert einmal am Tag still den Stand, die letzten 7 Tage lassen sich in den Einstellungen beim Backup wiederherstellen.","Verfallswarnung: Läuft in den nächsten zwei Monaten Guthaben ab, erscheint ein Hinweis mit freien Arbeitstagen davor als Vorschlag."]},{"v":"1.12","t":["Neu: der Infokompass am rechten Fensterrand. Ein Klick öffnet alle Erklärungen gebündelt: Pauschale, Freizeitkonto, JÜP, Zuschläge, Urlaub, Mobiles Arbeiten, Messen, Zeitnachweise, Hinweise, Backup und Drucken. Mit Suchfeld."]},{"v":"1.11","t":["Neben Pauschale, JÜP verfügbar, JÜP genommen, JÜP geplant, Freizeitkonto, Urlaub und Mobiles Arbeiten sitzt jetzt ein kleiner Kompass. Ein Klick öffnet eine Erklärung mit deinen aktuellen Zahlen, ein zweiter schließt sie."]},{"v": "1.10", "t": ["Neuerungen werden jetzt übersichtlich nach Versionen angezeigt, ältere lassen sich aufklappen.", "Die Backup-Erinnerung kommt jetzt standardmäßig alle 3 Tage. Einstellbar im Hinweisfenster oder in den Einstellungen beim Backup."]}, {"v": "1.9", "t": ["Unter JÜP verfügbar steht jetzt zusätzlich, was bis 31.12. laut Plan dazukommt und wie viele JÜP-Tage du im ganzen Jahr erarbeitest. Beim Darüberfahren siehst du die Aufteilung.", "Neue Backup-Erinnerung: Ist das letzte Backup länger her, erscheint ein Hinweisfenster. Dort lässt sich einstellen, wie oft erinnert wird, oder die Erinnerung abschalten. Die Einstellung gibt es auch in den Einstellungen beim Backup."]}, {"v": "1.8", "t": ["Notizen lassen sich jetzt farbig hervorheben: im Tagesfenster unter der Notiz Rot, Orange, Blau oder Grün wählen. Die Notiz-Ecke im Kalender, der Tooltip, die Monatsansicht und der Ausdruck zeigen die Farbe."]}, {"v": "1.7", "t": ["Einzeln angelegte Auf-, Laufzeit- und Abbautage innerhalb einer Messe werden jetzt automatisch der Messe zugeordnet. Im Messefenster erscheinen fehlende Tage als graue Zeile mit dem Knopf „Zuordnen“.", "Beim Messe-Eintragen steht jetzt das Jahr in der Überschrift und in den Datumsfeldern. Hat eine Messe Termine in einem anderen Jahr, führt ein Knopf direkt dorthin.", "Für 2027 sind die Messetermine hinterlegt (Stand November 2026): Unter Messen eine Messe auswählen, dann stehen Aufbau, Laufzeit und Abbau schon in den Feldern. Mit „Eintragen und übernehmen“ landen sie im Kalender. Neu in der Liste: gamescom Business Area."]}, {"v": "1.6", "t": ["Die Monatsansicht lässt sich jetzt drucken oder als PDF speichern: Buttons „Drucken“ und „Monat als PDF“ oben neben dem Monatsnamen. Mit Notizen, Uhrzeiten und Feiertagen. Auch der Jahreskalender hat jetzt einen Button „Drucken“."]}, {"v": "1.5", "t": ["Bei dunklen Hintergrundbildern sind die Kästen jetzt fast deckend weiß, damit die Schrift gut lesbar bleibt.", "Die Stunden unter JÜP verfügbar, JÜP genommen und JÜP geplant sind jetzt grün wie der Balken.", "Der Kalender als PDF trägt jetzt das Kompass-Logo: als „o“ im Namen und groß oben rechts.", "Das Fenster mit dem Zeitnachweis lässt sich jetzt am Kopf verschieben und an den unteren Ecken links und rechts größer oder kleiner ziehen.", "Korrektur: Bei eigenen Kachelfarben bleibt das Datum im Jahreskalender schwarz auf weißem Grund, mit Übergang zur gewählten Farbe.", "Hochgeladene Zeitnachweise werden jetzt als PDF auf diesem Gerät gespeichert. Im Prüfbericht und in der Auswertung öffnet der Button „Zeitnachweis“ das Original. Die PDFs sind auch im Backup enthalten. Bereits früher hochgeladene Nachweise bitte einmal neu hochladen."]}, {"v": "1.4", "t": ["Schulferien NRW lassen sich einblenden: mit dem gelben Schalter „Schulferien NRW“ rechts in der Legende unter dem Jahreskalender. Ferientage bekommen dann unten einen gelben Streifen, der Name steht im Tooltip. Standardmäßig ausgeblendet.", "Das Tagesfenster lässt sich mit der Maus verschieben: oben am Kopf mit dem Datum anfassen und ziehen."]}];
+  const VER="1.24.0",NEWS=[{"v":"1.24","t":["Übersichtlicher: Der große Heute-Block mit Wochen erscheint nur noch in der Monatsansicht. In Jahr, Auswertung und Messen steht oben nur eine schmale Heute-Zeile.","Am Handy startet die App in der Monatsansicht. In der Jahresansicht springt sie zum aktuellen Monat.","Größere Schrift im Kalender, dunklere Grautöne, größere Tippflächen am Handy. Beim Antippen eines Feldes zoomt das iPhone nicht mehr.","Neue Farben: Gearbeitet ist jetzt orange-gelb, Mobiles Arbeiten pink. So sind sie von Aufbau, Abbau und Laufzeit klar zu unterscheiden.","Der Info-Knopf sitzt jetzt oben in der Leiste und verdeckt nichts mehr. Der Knopf „Testmodus“ heißt jetzt „Ausprobieren“.","Neu: Anleitung „Als App installieren“ für iPhone und Android, unten auf der Seite."]},{"v":"1.23","t":["Das Tagesfenster schließt sich bei einem Klick daneben oder einem zweiten Klick auf denselben Tag. Ein Klick auf einen anderen Tag wechselt wie bisher.","Die Knöpfe im Stand sind deutlicher: „Weniger / Mehr anzeigen“, „Hinweise einblenden“ und „Wochenenden · Feiertage einblenden“. Auch ein Klick auf die Kopfzeile klappt ein und aus.","Wochenenden · Feiertage: kleine Info-Kompasse erklären jede Zahl, die gearbeiteten Feiertage werden aufgelistet und Feiertage am Wochenende markiert.","Im Stempelring zeigt jetzt eine Kompassnadel den aktuellen Stand."]},{"v":"1.22","t":["Stempeln (optional): Die Stempelkarte steht jetzt links im Heute-Bereich, mit Ring bis zum Soll und Markierungen bei 10 und 12 Stunden.","Während gestempelt ist, zeigen der Browser-Tab und ein Punkt im Kopf die laufende Zeit, auf dem Handy auch ein kleiner Knopf unten rechts.","Belastung: Tage über 10 Stunden werden dunkelorange, über 12 Stunden rot."]},{"v":"1.21","t":["Höchstarbeitszeit nach MTV § 8: Tage über 10 Stunden werden gelb markiert, Tage über 12 Stunden rot. Die 12-Stunden-Grenze ist in den Einstellungen anpassbar.","Verfall im Folgejahr heißt jetzt „verfällt laut Planung“. Ein Klick zeigt die Aufteilung nach Monaten."]},{"v":"1.20","t":["Themen-Touren im Infokompass: JÜP planen, Messe eintragen, Zeitnachweis abgleichen, Backup und Gerätewechsel, Teilzeit einrichten.","Neu-Punkte: Ein kleiner oranger Punkt markiert neue Funktionen. Ein Klick erklärt sie kurz."]},{"v":"1.19","t":["Tour: Eine kurze Führung zeigt in drei Minuten das Wichtigste, mit kleinen Übungen im Testmodus. Start jederzeit im Infokompass."]},{"v":"1.18","t":["Persönliche Angaben: In den Einstellungen sind Felder, die jeder selbst anpassen muss, orange mit „persönlich“ markiert. Vorgaben aus MTV oder Gesetz sind grau markiert.","Neue Nutzer bekommen beim ersten Start einen Hinweis, Sollstunden, Gleitzeiten, Urlaub und Übertrag einzutragen, wichtig zum Beispiel bei Teilzeit."]},{"v":"1.17","t":["Kalender exportieren (.ics): JÜP, Urlaub, Messetage und auf Wunsch Arbeitszeiten als Kalenderdatei exportieren. Zusammenhängende Tage werden ein Termin.","Einstellungen teilen: Messeliste, Aussehen und Regeln per Link oder Code an Kollegen weitergeben. Persönliche Daten bleiben bei dir."]},{"v":"1.16","t":["Tastaturkürzel: Pfeiltasten blättern, J/M/A/S wechseln die Ansicht, H springt zu heute, ? zeigt alle Kürzel.","Tag kopieren und einfügen: im Tagesfenster oder mit Strg+C und Strg+V, auch in mehrere markierte Tage.","Notizsuche: Knopf „Notizen“ oder Taste / durchsucht alle Notizen aller Jahre.","Belastung: Schalter in der Jahresansicht färbt jeden Tag nach den gearbeiteten Stunden.","Design „Automatisch“ folgt dem Hell- oder Dunkelmodus des Geräts.","Die Kompassnadel im Logo zeigt die Lage: nach Norden ist alles im Rahmen, schräg gibt es Hinweise."]},{"v":"1.15","t":["Jahreswechsel-Assistent: Ab Dezember prüft ein Fenster Übertrag, halbe Tage, Urlaub, das neue Jahr und das Backup.","Fehlt ab dem 10. eines Monats der Zeitnachweis des Vormonats, erscheint ein Hinweis-Chip.","Jahresrückblick: ab 15. Dezember in der Auswertung, mit Karte zum Speichern als Bild.","Ist die Pauschale erreicht, gibt es einmal Konfetti."]},{"v":"1.14","t":["Testmodus: oben den Knopf „Testmodus“ drücken und JÜP oder Messen ausprobieren. Ein Balken zeigt, wie sich JÜP verfügbar und das Konto ändern. Danach übernehmen oder verwerfen.","Brückentage: In der Auswertung steht jetzt, wo wenige freie Tage viele Tage am Stück ergeben.","Im Heute-Bereich zeigt ein Balken den Countdown bis zur nächsten Messe und während einer Messe „Tag x von y“."]},{"v":"1.13","t":["Rückgängig und Wiederholen: oben neben dem Speicherstatus oder mit Strg+Z und Strg+Y. Die letzten 30 Änderungen lassen sich zurücknehmen.","Automatische Sicherungspunkte: Die App sichert einmal am Tag still den Stand, die letzten 7 Tage lassen sich in den Einstellungen beim Backup wiederherstellen.","Verfallswarnung: Läuft in den nächsten zwei Monaten Guthaben ab, erscheint ein Hinweis mit freien Arbeitstagen davor als Vorschlag."]},{"v":"1.12","t":["Neu: der Infokompass am rechten Fensterrand. Ein Klick öffnet alle Erklärungen gebündelt: Pauschale, Freizeitkonto, JÜP, Zuschläge, Urlaub, Mobiles Arbeiten, Messen, Zeitnachweise, Hinweise, Backup und Drucken. Mit Suchfeld."]},{"v":"1.11","t":["Neben Pauschale, JÜP verfügbar, JÜP genommen, JÜP geplant, Freizeitkonto, Urlaub und Mobiles Arbeiten sitzt jetzt ein kleiner Kompass. Ein Klick öffnet eine Erklärung mit deinen aktuellen Zahlen, ein zweiter schließt sie."]},{"v": "1.10", "t": ["Neuerungen werden jetzt übersichtlich nach Versionen angezeigt, ältere lassen sich aufklappen.", "Die Backup-Erinnerung kommt jetzt standardmäßig alle 3 Tage. Einstellbar im Hinweisfenster oder in den Einstellungen beim Backup."]}, {"v": "1.9", "t": ["Unter JÜP verfügbar steht jetzt zusätzlich, was bis 31.12. laut Plan dazukommt und wie viele JÜP-Tage du im ganzen Jahr erarbeitest. Beim Darüberfahren siehst du die Aufteilung.", "Neue Backup-Erinnerung: Ist das letzte Backup länger her, erscheint ein Hinweisfenster. Dort lässt sich einstellen, wie oft erinnert wird, oder die Erinnerung abschalten. Die Einstellung gibt es auch in den Einstellungen beim Backup."]}, {"v": "1.8", "t": ["Notizen lassen sich jetzt farbig hervorheben: im Tagesfenster unter der Notiz Rot, Orange, Blau oder Grün wählen. Die Notiz-Ecke im Kalender, der Tooltip, die Monatsansicht und der Ausdruck zeigen die Farbe."]}, {"v": "1.7", "t": ["Einzeln angelegte Auf-, Laufzeit- und Abbautage innerhalb einer Messe werden jetzt automatisch der Messe zugeordnet. Im Messefenster erscheinen fehlende Tage als graue Zeile mit dem Knopf „Zuordnen“.", "Beim Messe-Eintragen steht jetzt das Jahr in der Überschrift und in den Datumsfeldern. Hat eine Messe Termine in einem anderen Jahr, führt ein Knopf direkt dorthin.", "Für 2027 sind die Messetermine hinterlegt (Stand November 2026): Unter Messen eine Messe auswählen, dann stehen Aufbau, Laufzeit und Abbau schon in den Feldern. Mit „Eintragen und übernehmen“ landen sie im Kalender. Neu in der Liste: gamescom Business Area."]}, {"v": "1.6", "t": ["Die Monatsansicht lässt sich jetzt drucken oder als PDF speichern: Buttons „Drucken“ und „Monat als PDF“ oben neben dem Monatsnamen. Mit Notizen, Uhrzeiten und Feiertagen. Auch der Jahreskalender hat jetzt einen Button „Drucken“."]}, {"v": "1.5", "t": ["Bei dunklen Hintergrundbildern sind die Kästen jetzt fast deckend weiß, damit die Schrift gut lesbar bleibt.", "Die Stunden unter JÜP verfügbar, JÜP genommen und JÜP geplant sind jetzt grün wie der Balken.", "Der Kalender als PDF trägt jetzt das Kompass-Logo: als „o“ im Namen und groß oben rechts.", "Das Fenster mit dem Zeitnachweis lässt sich jetzt am Kopf verschieben und an den unteren Ecken links und rechts größer oder kleiner ziehen.", "Korrektur: Bei eigenen Kachelfarben bleibt das Datum im Jahreskalender schwarz auf weißem Grund, mit Übergang zur gewählten Farbe.", "Hochgeladene Zeitnachweise werden jetzt als PDF auf diesem Gerät gespeichert. Im Prüfbericht und in der Auswertung öffnet der Button „Zeitnachweis“ das Original. Die PDFs sind auch im Backup enthalten. Bereits früher hochgeladene Nachweise bitte einmal neu hochladen."]}, {"v": "1.4", "t": ["Schulferien NRW lassen sich einblenden: mit dem gelben Schalter „Schulferien NRW“ rechts in der Legende unter dem Jahreskalender. Ferientage bekommen dann unten einen gelben Streifen, der Name steht im Tooltip. Standardmäßig ausgeblendet.", "Das Tagesfenster lässt sich mit der Maus verschieben: oben am Kopf mit dem Datum anfassen und ziehen."]}];
   const save=()=>{if(window.zkSave)return window.zkSave();try{localStorage.setItem('stundenkalender.v1',JSON.stringify(ST))}catch(e){}};
   const bar=document.createElement('div');bar.id='zkbar';bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;max-width:min(560px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:#16171a;color:#f4f3f0;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;line-height:1.45;display:none';
   document.body.appendChild(bar);
@@ -2777,8 +2777,9 @@ document.querySelectorAll('.kneedle').forEach((n,i)=>{const v=V[Math.floor(Math.
   document.addEventListener('beforeinput',function(ev){const el=ev.target;if(isT(el)&&el._zf){el._zf=false;if(/^insert/.test(ev.inputType||'')){el.value=''}}},true);
   document.addEventListener('change',function(ev){const el=ev.target;if(!el||!el.hasAttribute||!el.hasAttribute('data-tm'))return;
     const t=pT(el.value);
-    if(t===null){el.classList.add('bad');el.title='Uhrzeit nicht erkannt, z. B. 7, 730 oder 7:30';ev.stopImmediatePropagation();return}
-    el.classList.remove('bad');el.removeAttribute('title');el.value=t;},true);
+    const er=el.parentNode&&el.parentNode.querySelector(':scope > .tm-err');
+    if(t===null){el.classList.add('bad');el.title='Uhrzeit nicht erkannt, z. B. 7, 730 oder 7:30';if(!er){const m=document.createElement('div');m.className='tm-err';m.setAttribute('role','alert');m.textContent='Uhrzeit nicht erkannt. Beispiele: 7, 730 oder 7:30. Nicht gespeichert.';el.after(m)}ev.stopImmediatePropagation();return}
+    el.classList.remove('bad');el.removeAttribute('title');er&&er.remove();el.value=t;},true);
   document.addEventListener('keydown',function(ev){const el=ev.target;if(ev.key==='Enter'&&el&&el.hasAttribute&&el.hasAttribute('data-tm'))el.blur()},true);
 })();
 </script>
@@ -3015,14 +3016,14 @@ document.addEventListener('click',function(ev){const b=ev.target.closest&&ev.tar
   const num=()=>{try{const y=new Date().getFullYear(),C=computeYear(y),d=daily();return{y,free:C.availFree/d,end:C.konto}}catch(e){return null}};
   const F=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
   function bar(){if(!B){B=document.createElement('div');B.id='simbar';document.body.appendChild(B);B.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.sb==='ok')end(true);else end(false)})}
-    const n=num();B.innerHTML=`<span class="sb-t">Testmodus</span><span>Änderungen werden nicht gespeichert.</span>${n&&base?`<span>JÜP verfügbar ${n.y}: <b>${F(base.free)}</b> → <b>${F(n.free)}</b> Tage</span><span>Konto 31.12.: <b>${F(base.end,2)}</b> → <b>${F(n.end,2)}</b> h</span>`:''}<button class="sb-ok" data-sb="ok">Übernehmen</button><button class="sb-no" data-sb="no">Verwerfen</button>`}
-  function start(){if(window._zkSim)return;snap=JSON.stringify(zkST());base=num();window._zkSim=true;document.body.classList.add('zk-sim');btn.textContent='Testmodus aktiv';bar();tick()}
-  function end(keep){if(!window._zkSim)return;if(keep){if(!confirm('Alle Änderungen aus dem Testmodus übernehmen und speichern?'))return;zkSimEnd(true)}else{window._zkSim=false;zkRestore(snap,false)}document.body.classList.remove('zk-sim');btn.textContent='Testmodus';snap=null}
+    const n=num();B.innerHTML=`<span class="sb-t">Ausprobieren</span><span>Änderungen werden nicht gespeichert.</span>${n&&base?`<span>JÜP verfügbar ${n.y}: <b>${F(base.free)}</b> → <b>${F(n.free)}</b> Tage</span><span>Konto 31.12.: <b>${F(base.end,2)}</b> → <b>${F(n.end,2)}</b> h</span>`:''}<button class="sb-ok" data-sb="ok">Übernehmen</button><button class="sb-no" data-sb="no">Verwerfen</button>`}
+  function start(){if(window._zkSim)return;snap=JSON.stringify(zkST());base=num();window._zkSim=true;document.body.classList.add('zk-sim');btn.textContent='Ausprobieren läuft';bar();tick()}
+  function end(keep){if(!window._zkSim)return;if(keep){if(!confirm('Alle ausprobierten Änderungen übernehmen und speichern?'))return;zkSimEnd(true)}else{window._zkSim=false;zkRestore(snap,false)}document.body.classList.remove('zk-sim');btn.textContent='Ausprobieren';snap=null}
   let tk=null;function tick(){clearTimeout(tk);if(!window._zkSim)return;bar();tk=setTimeout(tick,900)}
   window.addEventListener('beforeunload',ev=>{if(window._zkSim){ev.preventDefault();ev.returnValue=''}});
   document.addEventListener('keydown',ev=>{if(window._zkSim&&(ev.ctrlKey||ev.metaKey)&&/^[zy]$/i.test(ev.key)){const t=ev.target;if(!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))){ev.preventDefault();ev.stopImmediatePropagation()}}},true);
-  function mount(){const u=document.getElementById('zkUndo')||document.getElementById('sync');if(!u||document.getElementById('zkSim'))return;btn=document.createElement('button');btn.id='zkSim';btn.className='btn';btn.textContent='Testmodus';btn.title='Was-wäre-wenn: Änderungen ausprobieren, ohne zu speichern';u.parentNode.insertBefore(btn,u);btn.onclick=()=>window._zkSim?end(false):start()}
-  window.zkSimStart=()=>{if(!btn)mount();start()};window.zkSimStop=()=>{if(window._zkSim){window._zkSim=false;zkRestore(snap,false);document.body.classList.remove('zk-sim');if(btn)btn.textContent='Testmodus';if(B)B.remove(),B=null}};
+  function mount(){const u=document.getElementById('zkUndo')||document.getElementById('sync');if(!u||document.getElementById('zkSim'))return;btn=document.createElement('button');btn.id='zkSim';btn.className='btn';btn.textContent='Ausprobieren';btn.title='Was-wäre-wenn: Änderungen ausprobieren, ohne zu speichern';u.parentNode.insertBefore(btn,u);btn.onclick=()=>window._zkSim?end(false):start()}
+  window.zkSimStart=()=>{if(!btn)mount();start()};window.zkSimStop=()=>{if(window._zkSim){window._zkSim=false;zkRestore(snap,false);document.body.classList.remove('zk-sim');if(btn)btn.textContent='Ausprobieren';if(B)B.remove(),B=null}};
   setTimeout(mount,1200);
 })();
 </script>
@@ -3414,7 +3415,7 @@ document.addEventListener('click',function(ev){const b=ev.target.closest&&ev.tar
       END(true)]}}};
   function steps(k){const k2=pickDay2(k),lb2=k2?WDL[new Date(k2+'T12:00').getDay()]+', '+k2.slice(8)+'.'+k2.slice(5,7)+'.':'',lbl=k?WDL[new Date(k+'T12:00').getDay()]+', '+k.slice(8)+'.'+k.slice(5,7)+'.':'';
     const L=[
-      {t:'Willkommen',h:'Willkommen im Zeitkompass',x:'In etwa fünf Minuten zeige ich dir das Wichtigste. Zum Üben schalte ich den Testmodus ein: Nichts, was du jetzt einträgst, wird gespeichert.',go:'Los geht’s'},
+      {t:'Willkommen',h:'Willkommen im Zeitkompass',x:'In etwa fünf Minuten zeige ich dir das Wichtigste. Zum Üben schalte ich „Ausprobieren“ ein: Nichts, was du jetzt einträgst, wird gespeichert.',go:'Los geht’s'},
       {sel:'.today',before:J,h:'Heute',x:'Hier siehst du auf einen Blick deinen Tag, die Arbeitstage am Stück, den nächsten freien Tag, die nächste Messe und deinen nächsten Urlaub.'},
       {sel:'#today .stc',before:J,h:'Stempeln (optional)',x:'Statt Zeiten einzutragen, kannst du hier einfach stempeln: Kommen, Pause und Gehen. Der Ring zeigt, wie weit du bist, mit Markierungen beim Soll, bei 10 und bei 12 Stunden. Wer lieber Zeiten einträgt, braucht das nicht.'},
       {sel:'#grid',before:J,h:'Dein Jahr',x:'Jede Kachel ist ein Tag. Die Farbe zeigt die Tagesart, zum Beispiel Gleitzeit, Aufbau, Laufzeit, Abbau, JÜP oder Urlaub. Ein Klick öffnet den Tag.'+(T0.seed?' Zur Veranschaulichung sind ab '+T0.seed+' ein paar Beispiele eingetragen: eine Messe (ISM) mit Aufbau, Laufzeit und Abbau, zwei JÜP-Tage, zwei Tage mobiles Arbeiten und eine Woche Urlaub. Sie verschwinden nach der Tour.':'')}];
@@ -3485,7 +3486,7 @@ document.addEventListener('click',function(ev){const b=ev.target.closest&&ev.tar
     {id:'stamp',sel:'#today .stc',t:'Stempeln',x:'Optional: Kommen, Pause und Gehen per Klick. Die Zeiten landen direkt im heutigen Tag. Wer lieber Zeiten einträgt, kann das ignorieren.'},
     {id:'tour',sel:'#iptab',t:'Tour und Themen-Touren',x:'Im Infokompass startest du jetzt eine geführte Tour und kurze Themen-Touren, etwa zu JÜP, Messen oder Backup.'},
     {id:'find',sel:'#zkFind',t:'Notizen durchsuchen',x:'Durchsucht alle Notizen aller Jahre. Auch mit der Taste /.'},
-    {id:'sim',sel:'#zkSim',t:'Testmodus',x:'Probiere Planungen aus, ohne dass etwas gespeichert wird. Danach übernehmen oder verwerfen.'},
+    {id:'sim',sel:'#zkSim',t:'Ausprobieren',x:'Probiere Planungen aus, ohne dass etwas gespeichert wird. Danach übernehmen oder verwerfen.'},
     {id:'undo',sel:'#zkUndo',t:'Rückgängig',x:'Macht die letzte Änderung rückgängig, auch mit Strg+Z. Strg+Y stellt sie wieder her.'},
     {id:'heat',sel:'.hmtog',t:'Belastung',x:'Färbt jeden Tag nach den gearbeiteten Stunden und zeigt Wochen- und Monatssummen.'},
     {id:'ics',sel:'[data-icsopen]',t:'Kalender exportieren',x:'Exportiert JÜP, Urlaub und Messetage als Kalenderdatei (.ics), zum Beispiel für das Handy.'},
@@ -3600,5 +3601,103 @@ addEventListener('pointerdown',function(){R.classList.remove('zk-kbd')},true);})
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
+<style id="zk124">
+/* ===== 1.24: Design und Bedienung ===== */
+/* 3) Lesbarkeit: dunkleres Grau im Standard-Design, größere Kalenderschrift */
+:root[data-design="vis"]:not([data-dark]){--ink3:#62666e}
+.d .lab{font-size:calc(11px*var(--fs,1))!important}
+.md .ty{font-size:calc(10.5px*var(--fs,1))!important}
+/* 6) Tagesarten klar unterscheidbar */
+:root{--a-arb:#d08a1e;--g-arb:linear-gradient(180deg,#f2bd66 0%,#d08a1e 55%,#a86d12 100%);--a-mob:#c2477d;--g-mob:linear-gradient(180deg,#e690b5 0%,#c2477d 55%,#9e3462 100%)}
+/* 4) Wochenstreifen: Uhrzeit darf umbrechen */
+.wk-d small{white-space:normal!important;line-height:1.25}
+/* 1) Heute-Block nur in der Monatsansicht voll, sonst schmale Zeile */
+body:not([data-zkview="monat"]) #today .td-facts,
+body:not([data-zkview="monat"]) #today .td-week,
+body:not([data-zkview="monat"]) #today .st-btn,
+body:not([data-zkview="monat"]) #today .td-clock small{display:none!important}
+body:not([data-zkview="monat"]) #today{padding-top:8px;padding-bottom:8px}
+#today .td-more{display:none}
+body:not([data-zkview="monat"]) #today .td-more{display:inline-flex}
+body:not([data-zkview="monat"]) #today .td-clock{gap:8px}
+/* 8) Immer nur ein Hinweis gleichzeitig (Rangfolge per Skript) */
+#today .alert.zk-hide{display:none!important}
+/* 5) Info-Knopf in der oberen Leiste statt schwebend */
+.top .tools #iptab{position:static;transform:none;flex-direction:row;gap:6px;min-width:0;padding:0 12px;height:32px;border-radius:999px;box-shadow:none;background:#16171a;color:#fff;align-self:center}
+.top .tools #iptab svg{width:18px;height:18px}
+.top .tools #iptab span{font-size:11.5px;letter-spacing:.08em}
+/* Fehlermeldung bei Uhrzeit */
+.tm-err{color:#b3261e;font-size:12.5px;margin-top:4px;line-height:1.3}
+html[data-dark] .tm-err{color:#ff8a80}
+/* Installationshilfe */
+#zkinst .ins-sec{margin:0 0 14px}#zkinst ol{margin:6px 0 0;padding-left:20px;line-height:1.55}#zkinst h3{margin:0 0 4px;font-size:15px}
+#zkinst .ins-note{font-size:13px;opacity:.85;margin:0 0 14px}
+/* Handy: kein Zoom beim Antippen, größere Tippflächen */
+@media (max-width:700px){
+  input,select,textarea{font-size:16px!important}
+  .mhead{flex-wrap:wrap;row-gap:8px}
+  .mhead h2{flex:1 1 auto;min-width:max-content}
+  .mhead .mh-pr,.mhead .sftog{flex:0 1 auto}
+}
+@media (pointer:coarse){
+  .yearnav button,#zkUndo,#zkRedo,.x,.top .tools .btn,.top .tools #iptab{min-width:44px;min-height:44px}
+  .top .tools #iptab{height:44px}
+  #zkUndo,#zkRedo{width:44px;height:44px}
+  .tabs button,.today .btn,.pegel .btn{min-height:40px}
+  .btn.icon{min-width:44px;min-height:44px}
+  .ib{position:relative}.ib::after{content:'';position:absolute;inset:-14px}
+}
+</style>
+<div class="modal" id="zkinst" hidden>
+  <div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="zkinst-h" style="width:min(520px,calc(100vw - 24px));max-width:none;box-sizing:border-box;max-height:86vh;overflow:auto;padding:18px 20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h2 id="zkinst-h" style="margin:0">Als App installieren</h2><button class="x" data-zkinst="close" aria-label="Schließen">✕</button></div>
+    <p class="ins-note">Installiert startet der Zeitkompass wie eine normale App vom Startbildschirm, läuft auch ohne Netz, und das Handy löscht seine Daten nicht so schnell. Die Daten bleiben trotzdem nur auf diesem Gerät, also bitte weiter ab und zu ein Backup speichern.</p>
+    <div class="ins-sec"><h3>iPhone (Safari)</h3><ol><li>Diese Seite in <b>Safari</b> öffnen.</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben).</li><li><b>Zum Home-Bildschirm</b> wählen, dann <b>Hinzufügen</b>.</li></ol></div>
+    <div class="ins-sec"><h3>Android (Chrome)</h3><ol><li>Oben rechts auf <b>⋮</b> tippen.</li><li><b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen.</li><li>Mit <b>Installieren</b> bestätigen.</li></ol></div>
+    <div class="ins-sec"><h3>PC (Chrome oder Edge)</h3><ol><li>In der Adresszeile rechts auf das Symbol <b>Installieren</b> klicken.</li></ol></div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn primary" data-zkinst="close">Verstanden</button></div>
+  </div>
+</div>
+<script>
+/* ===== 1.24: Design und Bedienung ===== */
+(function(){
+  const mob=()=>window.matchMedia&&matchMedia('(max-width:700px)').matches;
+  const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const LS='zk.inst.dismissed';
+  /* 5) Info-Knopf in die Leiste */
+  function moveInfo(){const t=document.getElementById('iptab'),tools=document.querySelector('.top .tools');if(t&&tools&&t.parentNode!==tools)tools.insertBefore(t,tools.querySelector('[data-act="settings"]'))}
+  /* 8) Hinweise: nur einer gleichzeitig, nach Wichtigkeit */
+  function hints(){const T=document.getElementById('today');if(!T)return;
+    // Installations-Hinweis (Handy, nicht installiert, nicht weggeklickt)
+    let ins=T.querySelector('.zk-inst-hint');
+    const want=mob()&&!standalone()&&!localStorage.getItem(LS);
+    if(want&&!ins){ins=document.createElement('div');ins.className='alert info zk-inst-hint';ins.style.gridColumn='1/-1';ins.innerHTML='<span><b>Tipp:</b> Den Zeitkompass als App auf den Startbildschirm legen. Dann startet er schneller und die Daten sind sicherer.</span><button class="btn" data-zkinst="open">So geht’s</button><button class="x" data-zkinst="dismiss" aria-label="Schließen">✕</button>';T.appendChild(ins)}
+    if(!want&&ins)ins.remove();
+    const all=[...T.querySelectorAll('.alert')];if(!all.length)return;
+    const rank=a=>a.classList.contains('fs-hint')?0:a.closest('.td-zn')?1:a.classList.contains('zk-inst-hint')?2:a.classList.contains('jw-hint')?3:4;
+    const best=all.slice().sort((a,b)=>rank(a)-rank(b))[0];
+    all.forEach(a=>{const h=a!==best;if(a.classList.contains('zk-hide')!==h)a.classList.toggle('zk-hide',h)});
+    const zn=T.querySelector('.td-zn');if(zn){const vis=[...zn.querySelectorAll('.alert')].some(a=>!a.classList.contains('zk-hide'));const v=vis?'':'none';if(zn.style.display!==v)zn.style.display=v}}
+  /* 1) Schmale Heute-Zeile außerhalb der Monatsansicht */
+  function compact(){const T=document.getElementById('today');if(!T)return;const c=T.querySelector('.td-clock');if(c&&!c.querySelector('.td-more')){const b=document.createElement('button');b.className='btn ghost td-more';b.dataset.view='monat';b.textContent='Woche ansehen';c.appendChild(b)}}
+  /* 2) Jahresansicht am Handy: zum aktuellen Monat springen */
+  let lastView=null,lastYear=null;
+  function yearJump(){const U=window.zkUI&&zkUI();if(!U)return;const v=U.view,y=U.year;
+    if(v==='jahr'&&(lastView!=='jahr'||lastYear!==y)&&y===new Date().getFullYear()){const sc=document.querySelector('.yearscroll'),col=document.querySelectorAll('#grid .mcol')[new Date().getMonth()];if(sc&&col&&sc.scrollWidth>sc.clientWidth+4)sc.scrollLeft=Math.max(0,col.offsetLeft-sc.offsetLeft-8)}
+    lastView=v;lastYear=y}
+  function after(){try{const U=window.zkUI&&zkUI();if(U&&document.body.dataset.zkview!==U.view)document.body.dataset.zkview=U.view;moveInfo();compact();hints();yearJump()}catch(e){}}
+  let qa=false;const M=document.getElementById('main');
+  if(M)new MutationObserver(()=>{if(qa)return;qa=true;requestAnimationFrame(()=>{qa=false;after()})}).observe(M,{childList:true});
+  let q=false;const T=document.getElementById('today');
+  if(T)new MutationObserver(()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;try{compact();hints()}catch(e){}})}).observe(T,{childList:true,subtree:true});
+  /* Installationshilfe */
+  document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-zkinst]');if(!b)return;ev.preventDefault();const W=document.getElementById('zkinst'),a=b.dataset.zkinst;
+    if(a==='open'){W.hidden=false}else if(a==='close'){W.hidden=true}else if(a==='dismiss'){try{localStorage.setItem(LS,'1')}catch(e){}hints()}});
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const W=document.getElementById('zkinst');if(W&&!W.hidden)W.hidden=true}});
+  document.getElementById('zkinst').addEventListener('click',ev=>{if(ev.target.id==='zkinst')ev.currentTarget.hidden=true});
+  after();setTimeout(after,600);setTimeout(after,2000);
+})();
+</script>
+
 </body>
 </html>
